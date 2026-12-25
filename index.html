@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>دوامي 4×4 ULTRA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#f5f8ff;font-family:Arial,sans-serif;padding:18px 14px 30px}
+.app{max-width:520px;margin:auto}
+header{text-align:center;padding:12px}
+.logo{font-size:27px;font-weight:900;letter-spacing:1px}
+.logo span{color:#37f5a0}
+.sub{color:#8292aa;font-size:12px;margin-top:7px}
+.card{background:linear-gradient(145deg,#17263a,#101827);border:1px solid #263c50;border-radius:23px;padding:20px;margin:14px 0;box-shadow:0 10px 35px #0005}
+.status{text-align:center;padding:24px 12px}
+.pill{display:inline-block;border-radius:30px;padding:8px 17px;background:#163e35;color:#50f4a7;font-size:13px}
+.circle{width:190px;height:190px;margin:22px auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:9px solid #244d48;box-shadow:0 0 30px #26e99a33,inset 0 0 25px #26e99a18}
+.circle strong{font-size:62px;color:#42f5a4}
+.circle small{color:#a9b8c9}
+.status h2{font-size:24px;margin:8px}
+.muted{color:#94a4b9;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#0d1725;border:1px solid #24384c;border-radius:15px;padding:13px 5px;text-align:center}
+.stat b{display:block;color:#42f5a4;font-size:22px;margin-bottom:5px}
+.stat span{font-size:11px;color:#9aabc0}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.section-title h3{margin:0;font-size:17px}
+button{border:0;border-radius:12px;padding:11px 14px;background:#173c36;color:#55f4a7;font-weight:bold;cursor:pointer}
+button.secondary{background:#1c2b40;color:#d7e6f8}
+button:active{transform:scale(.97)}
+.month{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.month button{padding:8px 13px}
+.days,.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.days span{font-size:11px;color:#8395aa;padding:7px 0}
+.day{min-height:39px;border-radius:10px;background:#152236;display:flex;align-items:center;justify-content:center;font-size:12px;position:relative}
+.day.work{background:#174637;color:#69f7ad}
+.day.rest{background:#203451;color:#8bc2ff}
+.day.today{outline:2px solid #fff}
+.day.holiday:after{content:"";width:5px;height:5px;background:#ffce69;border-radius:50%;position:absolute;bottom:3px}
+.legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:14px;font-size:11px;color:#a7b6c8}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:5px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.actions button{font-size:12px;padding:13px 4px}
+footer{text-align:center;color:#66778e;font-size:11px;padding:18px}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:5;padding:20px;align-items:center;justify-content:center}
+.modal.show{display:flex}
+.dialog{background:#142136;border:1px solid #34506a;border-radius:20px;padding:22px;width:100%;max-width:420px}
+.dialog h3{margin-top:0}
+input{width:100%;padding:13px;border-radius:10px;border:1px solid #34506a;background:#091321;color:white;margin:10px 0}
+.dialog button{margin:5px 3px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="logo">دوامي <span>4×4</span> ULTRA</div>
+<div class="sub">نظام الرولاف الذكي • الجزائر 🇩🇿</div>
+</header>
+
+<section class="card status">
+<div class="pill" id="state">جارٍ الحساب...</div>
+<div class="circle">
+<strong id="remaining">--</strong>
+<small>يوم متبقٍ</small>
+</div>
+<h2 id="mainStatus">دوامك اليوم</h2>
+<div class="muted" id="dateText"></div>
+</section>
+
+<section class="card">
+<div class="stats">
+<div class="stat"><b id="workDays">28</b><span>أيام العمل</span></div>
+<div class="stat"><b id="restDays">28</b><span>أيام العطلة</span></div>
+<div class="stat"><b id="yearDays">--</b><span>أيام العمل هذه السنة</span></div>
+</div>
+</section>
+
+<section class="card">
+<div class="section-title">
+<h3>📅 التقويم الذكي</h3>
+<span class="muted" id="monthName"></span>
+</div>
+<div class="month">
+<button onclick="moveMonth(-1)">‹</button>
+<b id="monthTitle"></b>
+<button onclick="moveMonth(1)">›</button>
+</div>
+<div class="days">
+<span>الأحد</span><span>الإثنين</span><span>الثلاثاء</span><span>الأربعاء</span><span>الخميس</span><span>الجمعة</span><span>السبت</span>
+</div>
+<div class="calendar" id="calendar"></div>
+<div class="legend">
+<span><i class="dot" style="background:#42e99b"></i>عمل</span>
+<span><i class="dot" style="background:#8bc2ff"></i>عطلة</span>
+<span><i class="dot" style="background:#ffce69"></i>مناسبة</span>
+</div>
+</section>
+
+<section class="card">
+<div class="section-title"><h3>⚡ أدوات سريعة</h3></div>
+<div class="actions">
+<button onclick="openModal('settings')">⚙️ الإعدادات</button>
+<button onclick="openModal('stats')">📊 الإحصائيات</button>
+<button onclick="openModal('holidays')">🇩🇿 الأعياد</button>
+<button onclick="shareApp()">📤 مشاركة</button>
+<button onclick="goToday()">📍 اليوم</button>
+<button onclick="openModal('help')">❔ مساعدة</button>
+</div>
+</section>
+<footer>دوامي 4×4 ULTRA • صنع بكل فخر 🇩🇿</footer>
+</div>
+
+<div class="modal" id="settings"><div class="dialog">
+<h3>⚙️ إعدادات الرولاف</h3>
+<p class="muted">حدد أول يوم في دورة العمل (28 يوم عمل ثم 28 يوم عطلة).</p>
+<label>تاريخ بداية العمل</label>
+<input type="date" id="startDate">
+<button onclick="saveSettings()">حفظ التغييرات</button>
+<button class="secondary" onclick="closeModal()">إغلاق</button>
+</div></div>
+
+<div class="modal" id="stats"><div class="dialog">
+<h3>📊 إحصائيات السنة</h3>
+<p id="statsText"></p>
+<button class="secondary" onclick="closeModal()">إغلاق</button>
+</div></div>
+
+<div class="modal" id="holidays"><div class="dialog">
+<h3>🇩🇿 الأعياد الجزائرية</h3>
+<p>1 جانفي — رأس السنة الميلادية</p>
+<p>12 جانفي — يناير</p>
+<p>1 ماي — عيد العمال</p>
+<p>5 جويلية — عيد الاستقلال</p>
+<p>1 نوفمبر — ذكرى الثورة</p>
+<p class="muted">الأعياد الدينية تتغير تواريخها حسب التقويم الهجري والإعلان الرسمي.</p>
+<button class="secondary" onclick="closeModal()">إغلاق</button>
+</div></div>
+
+<div class="modal" id="help"><div class="dialog">
+<h3>❔ طريقة الاستخدام</h3>
+<p>حدد تاريخ أول يوم عمل من الإعدادات. سيحسب التطبيق تلقائياً 28 يوماً من العمل ثم 28 يوماً من العطلة.</p>
+<button class="secondary" onclick="closeModal()">فهمت</button>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let start=localStorage.getItem('dawamiStart')||new Date().toISOString().slice(0,10);
+let view=new Date();
+const holidays={'01-01':'رأس السنة','01-12':'يناير','05-01':'عيد العمال','07-05':'عيد الاستقلال','11-01':'ذكرى الثورة'};
+function dayInfo(date){
+ const a=new Date(start+'T12:00:00');
+ const b=new Date(date.getFullYear(),date.getMonth(),date.getDate(),12);
+ const diff=Math.floor((b-a)/86400000);
+ let n=((diff%56)+56)%56;
+ return {work:n<28,remaining:n<28?28-n:56-n};
+}
+function render(){
+ const now=new Date(),info=dayInfo(now);
+ $('state').textContent=info.work?'🟢 أنت في فترة العمل':'🔵 أنت في فترة العطلة';
+ $('mainStatus').textContent=info.work?'بالتوفيق في عملك 💪':'استمتع بعطلتك 🌴';
+ $('remaining').textContent=info.remaining;
+ $('dateText').textContent=now.toLocaleDateString('ar-DZ',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ $('startDate').value=start;
+ $('workDays').textContent=28;$('restDays').textContent=28;
+ const first=new Date(view.getFullYear(),view.getMonth(),1);
+ $('monthTitle').textContent=first.toLocaleDateString('ar-DZ',{month:'long',year:'numeric'});
+ $('monthName').textContent=first.toLocaleDateString('ar-DZ',{month:'long'});
+ const offset=first.getDay(),count=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+ let html='';
+ for(let i=0;i<offset;i++)html+='<div></div>';
+ for(let d=1;d<=count;d++){
+  const date=new Date(view.getFullYear(),view.getMonth(),d);
+  const inf=dayInfo(date);
+  const key=String(view.getMonth()+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  const holiday=holidays[key];
+  const today=date.toDateString()===now.toDateString();
+  html+=`<div class="day ${inf.work?'work':'rest'} ${today?'today':''} ${holiday?'holiday':''}" title="${holiday||''}">${d}</div>`;
+ }
+ $('calendar').innerHTML=html;
+ let total=0;
+ const year=now.getFullYear();
+ for(let d=0;d<365+(new Date(year,1,29).getMonth()===1?1:0);d++){
+  if(dayInfo(new Date(year,0,1+d)).work)total++;
+ }
+ $('yearDays').textContent=total;
+ $('statsText').innerHTML=`السنة: <b>${year}</b><br>أيام العمل المتوقعة: <b>${total}</b><br>أيام العطلة المتوقعة: <b>${(new Date(year,0,1).getFullYear()===year? (new Date(year+1,0,1)-new Date(year,0,1))/86400000-total:0)}</b>`;
+}
+function moveMonth(n){view.setMonth(view.getMonth()+n);render()}
+function goToday(){view=new Date();render()}
+function openModal(id){$(id).classList.add('show')}
+function closeModal(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('show'))}
+function saveSettings(){
+ if(!$('startDate').value)return;
+ start=$('startDate').value;
+ localStorage.setItem('dawamiStart',start);
+ closeModal();render();
+}
+function shareApp(){
+ if(navigator.share)navigator.share({title:'دوامي 4×4 ULTRA',text:'تطبيق حساب نظام الدوام 4×4'});
+ else alert('دوامي 4×4 ULTRA');
+}
+render();
+</script>
+</body>
+</html>
